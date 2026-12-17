@@ -428,48 +428,76 @@ if (QB.halted()) { return; };
    }
 }
 async function sub_InitOrLoadDictionary() {
-if (QB.halted()) { return; }; 
-/* implicit variables: */ 
-   var ff = 0;  /* INTEGER */ var lineNum = 0;  /* LONG */ 
-   var sVal = '';  /* STRING */ var eVal = '';  /* STRING */ 
+if (QB.halted()) { return; };
+/* implicit variables: */
+   var ff = 0;  /* INTEGER */ var lineNum = 0;  /* LONG */
+   var sVal = '';  /* STRING */ var eVal = '';  /* STRING */
    dictCount = Math.round(  0 );
-   if (~(await QB.func__FileExists(  CSV_FILE)) ) {
+
+   try {
+      // Bypass QBJS virtual filesystem and fetch the raw .csv as strict UTF-8
+      const response = await fetch(CSV_FILE + "?v=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) {
+         throw new Error("CSV fetch failed with HTTP " + response.status);
+      }
+      const buffer = await response.arrayBuffer();
+      const text = new TextDecoder("utf-8").decode(buffer).replace(/^\uFEFF/, "");
+      const lines = text.split(/\r?\n/);
+
+      lineNum = Math.round(  0 );
+      for (let k = 0; k < lines.length && dictCount < MAX_ENTRIES; k++) {
+         if (QB.halted()) { return; }
+         if (k % 100 === 0) { await QB.autoLimit(); }
+
+         const row = lines[k].trim();
+         if (!row) continue;
+
+         // Matches "spanish","english" (quoted) OR spanish,english (unquoted)
+         const m = row.match(/^\s*(?:"([^"]*)"|([^,]*))\s*,\s*(?:"([^"]*)"|([^,]*))\s*$/);
+         if (!m) continue;
+
+         sVal = (m[1] !== undefined ? m[1] : m[2] || "").trim().normalize("NFC");
+         eVal = (m[3] !== undefined ? m[3] : m[4] || "").trim().normalize("NFC");
+
+         lineNum = Math.round(  lineNum +  1 );
+         if (lineNum == 1 && (QB.func_UCase(sVal)) == "SPANISH" && (QB.func_UCase(eVal)) == "ENGLISH") {
+            continue;
+         }
+         if (sVal.length > 0 && eVal.length > 0) {
+            dictCount = Math.round(  dictCount +  1 );
+            QB.arrayValue(dict, [ dictCount]).value.spanish = sVal;
+            QB.arrayValue(dict, [ dictCount]).value.english = eVal;
+            QB.arrayValue(dict, [ dictCount]).value.weight = Math.round(  3 );
+            QB.arrayValue(dict, [ dictCount]).value.missed = Math.round(  0 );
+         }
+      }
+
+      statusMsg = "Loaded" + (QB.func_Str(dictCount)) + " entries via UTF-8 fetch.";
+      return;
+   } catch (err) {
+      // Fallback: if the .csv file cannot be fetched (e.g., offline), load STARTERDICTDATA
+      console.warn("UTF-8 CSV fetch failed, using starter data:", err);
       QB.sub_Restore('STARTERDICTDATA');
       var ___v4587751 = 0; ___l2417220: do { if (QB.halted()) { return; }___v4587751++;   if (___v4587751 % 100 == 0) { await QB.autoLimit(); }
-         var ___v8893418 = new Array( 2); QB.sub_Read(___v8893418);  sVal = ___v8893418[ 0];  eVal = ___v8893418[ 1]; 
+         var ___v8893418 = new Array( 2); QB.sub_Read(___v8893418);  sVal = ___v8893418[ 0];  eVal = ___v8893418[ 1];
          if ( sVal ==  "END_DATA" ) {
             break ___l2417220;
          }
          if ( dictCount < MAX_ENTRIES) {
             dictCount = Math.round(  dictCount +  1 );
-            QB.arrayValue(dict, [ dictCount]).value .spanish =  sVal;
-            QB.arrayValue(dict, [ dictCount]).value .english =  eVal;
+            QB.arrayValue(dict, [ dictCount]).value .spanish =  String(sVal).replace(/^\uFEFF/, "").normalize("NFC");
+            QB.arrayValue(dict, [ dictCount]).value .english =  String(eVal).normalize("NFC");
             QB.arrayValue(dict, [ dictCount]).value .weight = Math.round(  3 );
             QB.arrayValue(dict, [ dictCount]).value .missed = Math.round(  0 );
          }
       } while ((1));
       await sub_SaveFullDictionaryCSV();
-      statusMsg = "Loaded"  + (QB.func_Str(  dictCount))  + " starter entries into offline storage.";
+      statusMsg = "Loaded" + (QB.func_Str(dictCount)) + " starter entries into offline storage.";
       return;
    }
-   ff = Math.round( QB.func_FreeFile() );
-   await QB.sub_Open(CSV_FILE, QB.INPUT, ff);
-   lineNum = Math.round(  0 );
-   var ___v1986333 = 0; ___l399634: while (~(QB.func_EOF(  ff))  &  dictCount < MAX_ENTRIES) { if (QB.halted()) { return; }___v1986333++;   if (___v1986333 % 100 == 0) { await QB.autoLimit(); }
-      var ___v785196 = new Array( 2); await QB.sub_InputFromFile(ff, ___v785196);    sVal = ___v785196[ 0];    eVal = ___v785196[ 1]; 
-      lineNum = Math.round(  lineNum +  1 );
-      if ( lineNum ==   1 & (QB.func_UCase( (QB.func__Trim(  sVal))))  ==  "SPANISH"  & (QB.func_UCase( (QB.func__Trim(  eVal))))  ==  "ENGLISH" ) {
-      } else if ((QB.func_Len( (QB.func__Trim(  sVal))))  > 0 & (QB.func_Len( (QB.func__Trim(  eVal))))  > 0) {
-         dictCount = Math.round(  dictCount +  1 );
-         QB.arrayValue(dict, [ dictCount]).value .spanish = (await func_Utf8ToCp437( (QB.func__Trim(  sVal))));
-         QB.arrayValue(dict, [ dictCount]).value .english = (await func_Utf8ToCp437( (QB.func__Trim(  eVal))));
-         QB.arrayValue(dict, [ dictCount]).value .weight = Math.round(  3 );
-         QB.arrayValue(dict, [ dictCount]).value .missed = Math.round(  0 );
-      }
-   }
-   QB.sub_Close(ff);
-   statusMsg = "Loaded"  + (QB.func_Str(  dictCount))  + " entries from offline/synced storage.";
 }
+
+
 async function sub_SaveFullDictionaryCSV() {
 if (QB.halted()) { return; }; 
 /* implicit variables: */ 
