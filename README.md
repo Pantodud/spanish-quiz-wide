@@ -1,1 +1,1 @@
-# spanish-quiz
+# spanish-quiz-wide
