@@ -29,6 +29,7 @@ window.GitHubSync = {
         };
     },
 
+
     toBase64: function(str) {
         const bytes = new TextEncoder().encode(str);
         let bin = "";
