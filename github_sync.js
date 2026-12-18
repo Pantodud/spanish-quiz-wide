@@ -17,7 +17,6 @@ window.GitHubSync = {
     },
 
     getConfig: function() {
-        const host = "api." + "github.com";
         const owner = localStorage.getItem("gh_owner");
         const repo = localStorage.getItem("gh_repo");
         return {
@@ -26,7 +25,7 @@ window.GitHubSync = {
             branch: localStorage.getItem("gh_branch") || "main",
             token: localStorage.getItem("gh_token"),
             path: "spanish_dict.csv",
-            apiBase: "https://" + host + "/repos/" + owner + "/" + repo
+            apiBase: "https://github.com" + owner + "/" + repo
         };
     },
 
@@ -41,15 +40,19 @@ window.GitHubSync = {
 
     pullCSV: async function() {
         const cfg = this.getConfig();
-        if (!cfg.owner || !cfg.repo) return null;
         try {
-            const url = cfg.apiBase + "/contents/" + cfg.path + "?ref=" + encodeURIComponent(cfg.branch) + "&t=" + Date.now();
-            const headers = { "Accept": "application/vnd.github.raw+json" };
-            if (cfg.token) headers["Authorization"] = "Bearer " + cfg.token;
-
-            const res = await fetch(url, { headers });
-            if (!res.ok) return null;
-            return await res.text();
+            let res;
+            if (cfg.owner && cfg.repo) {
+                const url = cfg.apiBase + "/contents/" + cfg.path + "?ref=" + encodeURIComponent(cfg.branch) + "&t=" + Date.now();
+                const headers = { "Accept": "application/vnd.github.raw+json" };
+                if (cfg.token) headers["Authorization"] = "Bearer " + cfg.token;
+                res = await fetch(url, { headers, cache: "no-store" });
+            } else {
+                res = await fetch("spanish_dict.csv?v=" + Date.now(), { cache: "no-store" });
+            }
+            if (!res || !res.ok) return null;
+            const buffer = await res.arrayBuffer();
+            return new TextDecoder("utf-8").decode(buffer).replace(/^\uFEFF/, "").normalize("NFC");
         } catch (e) {
             console.warn("Offline mode: using cached local dataset.");
             return null;
@@ -59,6 +62,7 @@ window.GitHubSync = {
     SyncOnStartup: async function() {
         const csvText = await this.pullCSV();
         if (!csvText) return;
+        localStorage.setItem("cached_spanish_csv", csvText);
         try {
             if (typeof QB !== "undefined" && QB.vfs) {
                 const vfs = QB.vfs();
@@ -70,6 +74,10 @@ window.GitHubSync = {
         } catch (e) {
             console.warn("Could not write pulled CSV to VFS:", e);
         }
+    },
+
+    getCachedCSV: function() {
+        return localStorage.getItem("cached_spanish_csv") || "";
     },
 
     PushCSV: async function(spanish, english) {
@@ -86,25 +94,21 @@ window.GitHubSync = {
         };
 
         try {
-            // 1. Fetch current CSV text
             let currentText = await this.pullCSV();
-            if (!currentText) currentText = '"Spanish","English"\n';
-            const safeSpan = spanish.replace(/"/g, '""');
-            const safeEng = english.replace(/"/g, '""');
+            if (!currentText) currentText = this.getCachedCSV() || '"Spanish","English"\n';
+            const safeSpan = spanish.normalize("NFC").replace(/"/g, '""');
+            const safeEng = english.normalize("NFC").replace(/"/g, '""');
             const updatedText = currentText.trimEnd() + '\n"' + safeSpan + '","' + safeEng + '"\n';
 
-            // 2. Get latest commit SHA on branch
             const refRes = await fetch(cfg.apiBase + "/git/ref/heads/" + encodeURIComponent(cfg.branch), { headers });
             if (!refRes.ok) throw new Error("Branch lookup failed (" + refRes.status + "): Check username, repo, branch, or token.");
             const refData = await refRes.json();
             const latestCommitSha = refData.object.sha;
 
-            // 3. Get base tree SHA
             const commitRes = await fetch(cfg.apiBase + "/git/commits/" + latestCommitSha, { headers });
             const commitData = await commitRes.json();
             const baseTreeSha = commitData.tree.sha;
 
-            // 4. Create Git Blob
             const blobRes = await fetch(cfg.apiBase + "/git/blobs", {
                 method: "POST",
                 headers,
@@ -116,7 +120,6 @@ window.GitHubSync = {
             if (!blobRes.ok) throw new Error("Blob upload failed (" + blobRes.status + "): Check token write permissions.");
             const blobData = await blobRes.json();
 
-            // 5. Create Git Tree
             const treeRes = await fetch(cfg.apiBase + "/git/trees", {
                 method: "POST",
                 headers,
@@ -132,19 +135,17 @@ window.GitHubSync = {
             });
             const treeData = await treeRes.json();
 
-            // 6. Create Commit
             const newCommitRes = await fetch(cfg.apiBase + "/git/commits", {
                 method: "POST",
                 headers,
                 body: JSON.stringify({
-                    message: "Add term: " + spanish,
+                    message: "Add term: " + safeSpan,
                     tree: treeData.sha,
                     parents: [latestCommitSha]
                 })
             });
             const newCommitData = await newCommitRes.json();
 
-            // 7. Update Branch Reference
             const patchRes = await fetch(cfg.apiBase + "/git/refs/heads/" + encodeURIComponent(cfg.branch), {
                 method: "PATCH",
                 headers,
@@ -152,11 +153,11 @@ window.GitHubSync = {
             });
             if (!patchRes.ok) throw new Error("Branch update failed (" + patchRes.status + ")");
 
-            alert("Synced to GitHub: " + spanish + " -> " + english);
+            localStorage.setItem("cached_spanish_csv", updatedText);
+            alert("Synced to GitHub: " + safeSpan + " -> " + safeEng);
         } catch (err) {
             alert("GitHub Sync Error: " + err.message);
             console.error("GitHub push failed:", err);
         }
     }
 };
-
