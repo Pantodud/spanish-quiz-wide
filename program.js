@@ -123,33 +123,33 @@ if (QB.halted()) { return; };
    var i = 0;  /* LONG */ 
    ___v7288614: { var ___v5364588 =  act; 
       if (___v5364588 == "MODE_DICT") {___v6161923: { 
-      appMode = Math.round(  1 );
-      statusIsError = Math.round(  0 );
-      statusMsg = "Dictionary Mode: Tap a character button to filter entries.";
+         appMode = Math.round(  1 );
+         statusIsError = Math.round(  0 );
+         statusMsg = "Dictionary Mode: Tap a character button to filter entries.";
       } } else if (___v5364588 == "MODE_QUIZ") {___v2480838: { 
-      if ( dictCount < 4) {
-         statusIsError = Math.round(  1 );
-         statusMsg = "Add at least 4 entries to start Multiple-Choice Quiz.";
-      } else {
-         appMode = Math.round(  2 );
+         if ( dictCount < 4) {
+            statusIsError = Math.round(  1 );
+            statusMsg = "Add at least 4 entries to start Multiple-Choice Quiz.";
+         } else {
+            appMode = Math.round(  2 );
+            statusIsError = Math.round(  0 );
+            if ( quizQuestionIdx ==   0) {
+               await sub_SetupNewQuizQuestion();
+            }
+            statusMsg = "Multiple-Choice Quiz: Tap the matching translation.";
+         }
+      } } else if (___v5364588 == "MODE_SPELL") {___v4082566: { 
+         appMode = Math.round(  3 );
          statusIsError = Math.round(  0 );
          if ( quizQuestionIdx ==   0) {
             await sub_SetupNewQuizQuestion();
          }
-         statusMsg = "Multiple-Choice Quiz: Tap the matching translation.";
-      }
-      } } else if (___v5364588 == "MODE_SPELL") {___v4082566: { 
-      appMode = Math.round(  3 );
-      statusIsError = Math.round(  0 );
-      if ( quizQuestionIdx ==   0) {
-         await sub_SetupNewQuizQuestion();
-      }
-      statusMsg = "Spelling Test: Use the Spanish keyboard below or tap HINT.";
+         statusMsg = "Spelling Test: Use the Spanish keyboard below or tap HINT.";
       } } else if (___v5364588 == "MODE_ADD") {___v9476965: { 
-      appMode = Math.round(  4 );
-      statusIsError = Math.round(  0 );
-      statusMsg = "Add New Entry: Type Spanish & English, then tap SAVE ENTRY.";
-            } } else if (___v5364588 == "GH_CONFIG") {___v7070014: { 
+         appMode = Math.round(  4 );
+         statusIsError = Math.round(  0 );
+         statusMsg = "Add New Entry: Type Spanish & English, then tap SAVE ENTRY.";
+      } } else if (___v5364588 == "GH_CONFIG") {___v7070014: { 
          if (window.GitHubSync) { window.GitHubSync.Configure(); }
          else { alert("github_sync.js is not loaded!"); }
       } } else if (___v5364588 == "ADD_CHAR") {___v9837131: { 
@@ -160,19 +160,23 @@ if (QB.halted()) { return; };
             searchQuery = (QB.func_Left(  searchQuery,   (QB.func_Len(  searchQuery))  -  1));
             await sub_ApplySearchFilter();
          }
-
+      } } else if (___v5364588 == "CLEAR_SEARCH") {___v4633799: { 
          searchQuery = "";
          await sub_ApplySearchFilter();
+      } } else if (___v5364588 == "SCROLL_UP") {___v6924219: { 
          if ( scrollOffset > 0) {
             scrollOffset = Math.round(  scrollOffset -  1 );
          }
+      } } else if (___v5364588 == "SCROLL_DOWN") {___v6800396: { 
          if ( scrollOffset +  LIST_ROWS < filteredCount) {
             scrollOffset = Math.round(  scrollOffset +  1 );
          }
+      } } else if (___v5364588 == "TOGGLE_DIR") {___v6304556: { 
          quizDirection = Math.round(  3 -  quizDirection );
          quizScore = Math.round(  0 );
          quizTotal = Math.round(  0 );
          await sub_SetupNewQuizQuestion();
+      } } else if (___v5364588 == "TOGGLE_POOL") {___v2269004: { 
          if ( missedOnlyMode ==   0) {
             mCount = Math.round( await func_CountMissedWords() );
             if ( mCount ==   0) {
@@ -187,7 +191,8 @@ if (QB.halted()) { return; };
             missedOnlyMode = Math.round(  0 );
             await sub_SetupNewQuizQuestion();
          }
-         var ___v4271988 = 0; ___l9837131: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v4271988++;   if (___v4271988 % 100 == 0) { await QB.autoLimit(); }
+      } } else if (___v5364588 == "RESET_STATS") {___v5319874: { 
+         var ___v2788304 = 0; ___l209622: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v2788304++;   if (___v2788304 % 100 == 0) { await QB.autoLimit(); }
             QB.arrayValue(dict, [ i]).value .weight = Math.round(  3 );
             QB.arrayValue(dict, [ i]).value .missed = Math.round(  0 );
          } 
@@ -198,6 +203,7 @@ if (QB.halted()) { return; };
          await sub_SetupNewQuizQuestion();
          statusIsError = Math.round(  0 );
          statusMsg = "Spaced-repetition stats reset.";
+      } } else if (___v5364588 == "QUIZ_CHOICE") {___v5183483: { 
          if ( quizPickedSlot ==   0) {
             slot = Math.round( (QB.func_Val(  param)) );
             quizPickedSlot = Math.round(  slot );
@@ -213,7 +219,9 @@ if (QB.halted()) { return; };
                statusMsg = "INCORRECT. Added to Missed Queue.";
             }
          }
+      } } else if (___v5364588 == "NEXT_Q") {___v1979270: { 
          await sub_AdvanceAfterQuestion();
+      } } else if (___v5364588 == "VK_CHAR") {___v6522939: { 
          ch =  param;
          if ( spellShiftOn ==   1) {
             ch = (await func_ToSpanishUpper(  ch));
@@ -233,6 +241,7 @@ if (QB.halted()) { return; };
          if ( spellShiftOn ==   1) {
             spellShiftOn = Math.round(  0 );
          }
+      } } else if (___v5364588 == "VK_BKSP") {___v7473842: { 
          if ( appMode ==   1 & (QB.func_Len(  searchQuery))  > 0) {
             searchQuery = (QB.func_Left(  searchQuery,   (QB.func_Len(  searchQuery))  -  1));
             await sub_ApplySearchFilter();
@@ -245,6 +254,7 @@ if (QB.halted()) { return; };
                addEnglish = (QB.func_Left(  addEnglish,   (QB.func_Len(  addEnglish))  -  1));
             }
          }
+      } } else if (___v5364588 == "VK_CLEAR") {___v2750404: { 
          if ( appMode ==   1) {
             searchQuery = "";
             await sub_ApplySearchFilter();
@@ -255,7 +265,9 @@ if (QB.halted()) { return; };
             addEnglish = "";
             addActiveField = Math.round(  1 );
          }
+      } } else if (___v5364588 == "VK_SHIFT") {___v6907899: { 
          spellShiftOn = Math.round(  1 -  spellShiftOn );
+      } } else if (___v5364588 == "VK_SPACE") {___v1348867: { 
          if ( appMode ==   1) {
             searchQuery =  searchQuery + " ";
             await sub_ApplySearchFilter();
@@ -268,17 +280,23 @@ if (QB.halted()) { return; };
                addEnglish =  addEnglish + " ";
             }
          }
+      } } else if (___v5364588 == "VK_SWITCH") {___v6660608: { 
          addActiveField = Math.round(  3 -  addActiveField );
+      } } else if (___v5364588 == "VK_HINT") {___v6696454: { 
          if ( spellChecked ==   0) {
             await sub_ShowSpellingHint();
          }
+      } } else if (___v5364588 == "VK_SUBMIT") {___v3050709: { 
          if ( spellChecked ==   0) {
             await sub_GradeSpellingAnswer();
          } else {
             await sub_AdvanceAfterQuestion();
          }
+      } } else if (___v5364588 == "SAVE_NEW_WORD") {___v1477568: { 
          await sub_SaveNewDictionaryEntry();
+      } } }
 }
+
 async function sub_SaveNewDictionaryEntry() {
 if (QB.halted()) { return; }; 
 /* implicit variables: */ 
