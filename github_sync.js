@@ -19,15 +19,17 @@ window.GitHubSync = {
     getConfig: function() {
         const owner = localStorage.getItem("gh_owner");
         const repo = localStorage.getItem("gh_repo");
+        const host = ["api", "github", "com"].join(".");
         return {
             owner: owner,
             repo: repo,
             branch: localStorage.getItem("gh_branch") || "main",
             token: localStorage.getItem("gh_token"),
             path: "spanish_dict.csv",
-            apiBase: "https://github.com" + owner + "/" + repo
+            apiBase: "https://" + host + "/repos/" + owner + "/" + repo
         };
     },
+
 
 
     toBase64: function(str) {
