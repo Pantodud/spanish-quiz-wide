@@ -63,16 +63,15 @@ QB.setDataLabel('STARTERDICTDATA',  0);
    addSpanish = "";
    addEnglish = "";
    addActiveField = Math.round(  1 );
-   // JS
-   if (( window.GitHubSync)  {() ; }) {
-      await sub_InitOrLoadDictionary();
-      await sub_LoadStudyStats(  STATS_FILE);
-      await sub_ApplySearchFilter();
-      if ( dictCount >=  4) {
-         await sub_SetupNewQuizQuestion();
-      }
-      await sub_MainLoop();
-      QB.halt(); return;
+   if (window.GitHubSync) { await window.GitHubSync.SyncOnStartup(); }
+   await sub_InitOrLoadDictionary();
+   await sub_LoadStudyStats(STATS_FILE);
+   await sub_ApplySearchFilter();
+   if (dictCount >= 4) {
+      await sub_SetupNewQuizQuestion();
+   }
+   await sub_MainLoop();
+   QB.halt(); return;
 /* implicit variables: */ 
 QB.end();
 } await main();
@@ -150,16 +149,18 @@ if (QB.halted()) { return; };
       appMode = Math.round(  4 );
       statusIsError = Math.round(  0 );
       statusMsg = "Add New Entry: Type Spanish & English, then tap SAVE ENTRY.";
-      } } else if (___v5364588 == "GH_CONFIG") {___v7070014: { 
-      // JS
-      if (( window.GitHubSync)  {() ; }) {
-      } else {
+            } } else if (___v5364588 == "GH_CONFIG") {___v7070014: { 
+         if (window.GitHubSync) { window.GitHubSync.Configure(); }
+         else { alert("github_sync.js is not loaded!"); }
+      } } else if (___v5364588 == "ADD_CHAR") {___v9837131: { 
          searchQuery =  searchQuery +  param;
          await sub_ApplySearchFilter();
+      } } else if (___v5364588 == "BKSP_SEARCH") {___v4271988: { 
          if ((QB.func_Len(  searchQuery))  > 0) {
             searchQuery = (QB.func_Left(  searchQuery,   (QB.func_Len(  searchQuery))  -  1));
             await sub_ApplySearchFilter();
          }
+
          searchQuery = "";
          await sub_ApplySearchFilter();
          if ( scrollOffset > 0) {
@@ -303,16 +304,16 @@ if (QB.halted()) { return; };
    await sub_SaveFullDictionaryCSV();
    sUtf8 = (await func_Cp437ToUtf8(  sClean));
    eUtf8 = (await func_Cp437ToUtf8(  eClean));
-   // JS
-   if (( window.GitHubSync)  {( sUtf8 ,   eUtf8) ; }) {
-   } else {
-      await sub_ApplySearchFilter();
-      addSpanish = "";
-      addEnglish = "";
-      addActiveField = Math.round(  1 );
-      statusIsError = Math.round(  0 );
-      statusMsg = "SAVED & SYNCING (#"  + (QB.func__Trim( (QB.func_Str(  dictCount))))  + "): "  +  sClean + " -> "  +  eClean;
+   if (window.GitHubSync) { await window.GitHubSync.PushCSV(sUtf8, eUtf8); }
+   else { alert("github_sync.js is not loaded!"); }
+   await sub_ApplySearchFilter();
+   addSpanish = "";
+   addEnglish = "";
+   addActiveField = Math.round(  1 );
+   statusIsError = Math.round(  0 );
+   statusMsg = "SAVED & SYNCING (#"  + (QB.func__Trim( (QB.func_Str(  dictCount))))  + "): "  +  sClean + " -> "  +  eClean;
 }
+
 async function sub_ShowSpellingHint() {
 if (QB.halted()) { return; }; 
 /* implicit variables: */ 
