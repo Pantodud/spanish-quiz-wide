@@ -152,12 +152,9 @@ if (QB.halted()) { return; };
       statusIsError = Math.round(  0 );
       statusMsg = "Add SPAN top, ENG term below. SYNC entry.";
       } } else if (___v5364588 == "GH_CONFIG") {___v7070014: { 
-      //-------- BEGIN JS native code block --------
-                if (window.GitHubSync) { window.GitHubSync.Configure(); }
-                else { alert("github_sync.js is not loaded!"); }
-            $Else
-                statusIsError = 0
-                statusMsg = "GitHub Sync active when in QBJS Web mode."
+   //-------- BEGIN JS native code block --------
+             if (window.GitHubSync) { window.GitHubSync.Configure(); }
+             else { alert("github_sync.js is not loaded!"); }
 //-------- END JS native code block --------
       } } else if (___v5364588 == "ADD_CHAR") {___v9837131: { 
       searchQuery =  searchQuery +  param;
@@ -1135,66 +1132,9 @@ async function func_ToCp437(s/*STRING*/) {
 if (QB.halted()) { return; }; 
 var ToCp437 = null;
 /* implicit variables: */ 
-   //-------- BEGIN JS native code block --------
-        return s;
-    $Else
-        Dim outStr As String, i As Long, b1 As Integer, b2 As Integer
-        outStr = ""
-        i = 1
-        Do While i <= Len(s)
-            b1 = Asc(Mid$(s, i, 1))
-            If b1 = 195 And i < Len(s) Then
-                b2 = Asc(Mid$(s, i + 1, 1))
-                Select Case b2
-                    Case 161: outStr = outStr + Chr$(160) 
-                    Case 169: outStr = outStr + Chr$(130) 
-                    Case 173: outStr = outStr + Chr$(161) 
-                    Case 179: outStr = outStr + Chr$(162) 
-                    Case 186: outStr = outStr + Chr$(163) 
-                    Case 188: outStr = outStr + Chr$(129) 
-                    Case 177: outStr = outStr + Chr$(164) 
-                    Case 129: outStr = outStr + "A" 
-                    Case 137: outStr = outStr + Chr$(144) 
-                    Case 141: outStr = outStr + "I" 
-                    Case 147: outStr = outStr + "O" 
-                    Case 154: outStr = outStr + "U" 
-                    Case 156: outStr = outStr + Chr$(154) 
-                    Case 145: outStr = outStr + Chr$(165) 
-                    Case Else: outStr = outStr + Mid$(s, i, 2)
-                End Select
-                i = i + 2
-            ElseIf b1 = 194 And i < Len(s) Then
-                b2 = Asc(Mid$(s, i + 1, 1))
-                Select Case b2
-                    Case 191: outStr = outStr + Chr$(168) 
-                    Case 161: outStr = outStr + Chr$(173) 
-                    Case Else: outStr = outStr + Mid$(s, i, 2)
-                End Select
-                i = i + 2
-            Else
-                Select Case b1
-                    Case 225: outStr = outStr + Chr$(160) 
-                    Case 233: outStr = outStr + Chr$(130) 
-                    Case 237: outStr = outStr + Chr$(161) 
-                    Case 243: outStr = outStr + Chr$(162) 
-                    Case 250: outStr = outStr + Chr$(163) 
-                    Case 252: outStr = outStr + Chr$(129) 
-                    Case 241: outStr = outStr + Chr$(164) 
-                    Case 193: outStr = outStr + "A" 
-                    Case 201: outStr = outStr + Chr$(144) 
-                    Case 205: outStr = outStr + "I" 
-                    Case 211: outStr = outStr + "O" 
-                    Case 218: outStr = outStr + "U" 
-                    Case 220: outStr = outStr + Chr$(154) 
-                    Case 209: outStr = outStr + Chr$(165) 
-                    Case 191: outStr = outStr + Chr$(168) 
-                    Case 161: outStr = outStr + Chr$(173) 
-                    Case Else: outStr = outStr + Chr$(b1)
-                End Select
-                i = i + 1
-            End If
-        Loop
-        ToCp437$ = outStr
+2. 
+//-------- BEGIN JS native code block --------
+     return s;
 //-------- END JS native code block --------
 return ToCp437;
 }
@@ -1203,29 +1143,7 @@ if (QB.halted()) { return; };
 var Cp437ToUtf8 = null;
 /* implicit variables: */ 
    //-------- BEGIN JS native code block --------
-        return s;
-    $Else
-        Dim outStr As String, i As Long, c As Integer
-        outStr = ""
-        For i = 1 To Len(s)
-            c = Asc(Mid$(s, i, 1))
-            Select Case c
-                Case 160: outStr = outStr + Chr$(195) + Chr$(161) 
-                Case 130: outStr = outStr + Chr$(195) + Chr$(169) 
-                Case 161: outStr = outStr + Chr$(195) + Chr$(173) 
-                Case 162: outStr = outStr + Chr$(195) + Chr$(179) 
-                Case 163: outStr = outStr + Chr$(195) + Chr$(186) 
-                Case 129: outStr = outStr + Chr$(195) + Chr$(188) 
-                Case 164: outStr = outStr + Chr$(195) + Chr$(177) 
-                Case 144: outStr = outStr + Chr$(195) + Chr$(137) 
-                Case 154: outStr = outStr + Chr$(195) + Chr$(156) 
-                Case 165: outStr = outStr + Chr$(195) + Chr$(145) 
-                Case 168: outStr = outStr + Chr$(194) + Chr$(191) 
-                Case 173: outStr = outStr + Chr$(194) + Chr$(161) 
-                Case Else: outStr = outStr + Chr$(c)
-            End Select
-        Next i
-        Cp437ToUtf8$ = outStr
+     return s;
 //-------- END JS native code block --------
 return Cp437ToUtf8;
 }
